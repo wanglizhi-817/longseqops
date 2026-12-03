@@ -62,6 +62,8 @@ def analyze_replays(
     rows: Sequence[Mapping[str, object]], columns: Sequence[str], *, reference: str = "full",
     noop: str = "noop", bootstrap_iterations: int = 1000,
 ) -> dict[str, object]:
+    if bootstrap_iterations <= 0:
+        raise ValueError("bootstrap_iterations must be positive")
     validation = validate_replays(rows, columns, reference, noop)
     if not validation["valid"]:
         raise ValueError(f"invalid replay data: {validation['issues']}")
@@ -83,10 +85,15 @@ def analyze_replays(
     for name, low, high in age_buckets:
         group = [row for row in reference_rows.values() if low <= number(row, "state_age_ms") < high]
         if group:
+            request_ids = {str(row.get("request_id")) for row in group}
+            bucket_rows = [row for row in rows if str(row.get("request_id")) in request_ids]
+            bucket_summary = _summarize(bucket_rows, reference_rows, bootstrap_iterations)
             staleness.append({
                 "bucket": name, "requests": len(group),
                 "mean_logloss": mean(logloss(number(row, "label"), number(row, "score")) for row in group),
                 "mean_state_age_ms": mean(number(row, "state_age_ms") for row in group),
+                "variants": bucket_summary,
+                "frontier": _frontier(bucket_summary, (noop,)),
             })
     return {
         "schema_version": "1.0", "reference_variant": reference, "noop_variant": noop,

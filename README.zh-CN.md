@@ -1,32 +1,28 @@
-<div align="center">
-  <img src="docs/longseqops-hero.svg" alt="LongSeqOps" width="880" />
-  <p><strong>只有历史行为产生回报时，才为它付出在线成本。</strong></p>
-  <p><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="docs/technical-report.zh-CN.md">中文技术报告</a></p>
-</div>
+# LongSeqOps
 
-LongSeqOps 是工业长序列推荐的**边际收益与成本控制平台**。它不再笼统地问“序列越长是否越好”，而是回答：
+[English](README.md) | 简体中文 | [技术报告](docs/technical-report.zh-CN.md) | [数据合同](docs/export-contract.md)
 
-> 哪一段历史、哪种行为、在哪类用户上产生了可信增益？它消耗多少特征存储、传输、GPU 时间和状态新鲜度预算？
+长序列推荐收益—成本评审工具。输入同一模型、同一请求在不同历史策略下的冻结回放，输出可用策略、质量置信区间和 GPU 预算方案。
 
-仓库刻意**不提供合成 Demo 命令**。CLI 只接受现有训练/推理平台产生的冻结模型回放结果，不用玩具 Transformer 冒充工业落地。
+## 业务问题
 
-## 为什么这是工业核心问题
+把用户历史从 200 条扩展到 2,000 或 10,000 条，不代表所有请求都能获益。统一 `max_len` 往往同时造成两类问题：低价值流量浪费特征读取和 GPU，高敏感流量因过度截断损失质量。
 
-把历史从 200 条扩展到 2,000、10,000 甚至 100,000 条，成本不仅是 attention FLOPs，还包括：
+LongSeqOps 回答三个上线问题：
 
-- 特征库读取和网络传输；
-- GPU 显存、batch shape 与尾延迟；
-- 离线用户状态的新鲜度和缓存命中；
-- 多行为组成、负反馈和长期兴趣干扰；
-- 状态改版时的用户级故障半径。
+1. 删除、压缩或检索部分历史后，质量损失是否可信；
+2. 在目标硬件和真实 batch 下节省多少 GPU 时间与读取字节；
+3. 在总预算和分人群质量护栏下，每类流量应采用哪个已测策略。
 
-总体 AUC 涨点无法回答这些问题，也无法说明老历史对哪些人真正有价值。
+项目不训练长序列 backbone，也不根据理论 FLOPs 推算线上收益。
 
-## 严格实验合同
+## 回放合同
 
-同一批请求、同一个冻结模型、同一标签窗口分别回放：完整历史、no-op、last-N、时间窗口、行为类型过滤、压缩历史或检索历史。只有 no-op 能逐请求复现完整历史分数，回放系统才有资格继续分析。
+每个请求必须在冻结模型和相同标签窗口下包含：
 
-每行是一个 `(request_id, variant_id)`：
+- `full`：完整历史 reference；
+- `noop`：重复执行 full，用于验证回放系统；
+- 已注册的 last-N、时间窗、行为过滤、压缩、检索或 cached-state 策略。
 
 ```text
 request_id,user_id,cohort,label,variant_id,score,
@@ -34,50 +30,61 @@ history_events,history_bytes,gpu_ms,state_age_ms,
 feature_timestamp_ms,request_timestamp_ms
 ```
 
-## 已实现能力
-
-- 未来特征泄漏、重复行、标签不一致、缺失 reference、负成本硬校验；
-- 逐请求配对的 LogLoss/Brier 差异；
-- 以用户为聚类单位的 bootstrap 置信区间；
-- 真实 GPU ms、P95、读取字节、事件数和状态年龄；
-- 全局与 cohort 质量—成本 Pareto 前沿；
-- 离线用户状态过期切片；
-- 在平均 GPU 预算和 cohort 质量置信上界护栏下，选择不同人群的历史策略；
-- JSON/HTML 报告和正式数据契约。
+缺少 `full/noop`、策略覆盖不完整、未来特征、非法数值或 no-op 不一致时，分析直接失败。原始用户历史不进入结果文件。
 
 ## 生产使用
 
 ```bash
-pip install -e .
+python3 -m pip install -e .
 
 longseqops validate /secure/frozen_replays.csv --reference full --noop noop
 
 longseqops analyze /secure/frozen_replays.csv \
   --reference full --noop noop --bootstrap 2000 \
-  --out-dir /secure/longseq_report
+  --out-dir /secure/longseq_review
 
-longseqops optimize /secure/longseq_report/analysis.json \
-  --gpu-ms-budget 4.5 --max-cohort-loss-increase 0.002 \
-  --out /secure/longseq_report/policy_plan.json
+longseqops optimize /secure/longseq_review/analysis.json \
+  --gpu-ms-budget 4.5 \
+  --max-cohort-loss-increase 0.002 \
+  --out /secure/longseq_review/policy_plan.json
 ```
 
-回放数据应留在公司批准的数据边界，禁止上传到 GitHub。接入前阅读[数据导出合同](docs/export-contract.md)。
+仓库不提供合成 Demo 命令。CLI 面向模型平台导出的真实回放结果。
 
-## 为什么不是统一 max_len
+## 决策输出
 
-重度复购、稀疏用户、冷用户、强 session 用户的长历史价值不同。统一长度会在一部分流量浪费 GPU，在另一部分流量损失质量。LongSeqOps 只能从已经真实回放并通过门禁的策略中选择，不会用公式臆造一个未测量策略；`noop` 只校验实验可信度，不会进入 Pareto 前沿或部署计划。
+| 输出 | 用途 |
+|---|---|
+| paired LogLoss/Brier | 同请求比较历史策略，避免样本集合混杂 |
+| 用户聚类 bootstrap CI | 避免把同一用户的重复请求当独立样本 |
+| 全局/cohort Pareto 前沿 | 排除同时更贵、更差的策略 |
+| state-age 分桶策略对比 | 判断 cached state 陈旧时哪种策略仍有效 |
+| 预算优化计划 | 在流量加权 GPU 预算内选择每个 cohort 的已测策略 |
 
-## 边界
+质量门禁使用损失增量置信区间上界，不只看均值。`noop` 只用于回放资格校验，不进入 Pareto 前沿或部署计划。
 
-- 不训练或复刻新的长序列 backbone；
-- 不把离线回放包装成因果线上收益；
-- 不用 `O(L²)` 公式替代目标硬件实测；
-- 不允许不同请求集合间做伪配对；
-- 不自动上线任何策略；
-- 不把用户原始历史带出受控数据环境。
+## 给 Leader 的收益口径
 
-最终上线必须经历冻结回放、离线/在线状态 parity、shadow、canary、可回滚随机实验。完整步骤见[生产手册](docs/production-playbook.md)和[技术报告](docs/technical-report.zh-CN.md)。
+上线汇报应使用可核验的资源与质量指标：
 
-## 许可证
+- 流量加权 GPU ms、P95/P99 延迟和显存；
+- 特征读取字节、缓存命中和状态年龄；
+- 相对 full 的质量损失置信上界；
+- 不同 cohort 的策略覆盖和 fallback；
+- 在质量护栏内节省的 GPU 卡时或避免的扩容成本。
 
-MIT。
+离线计划不是上线授权。必须依次经过状态 parity、shadow、canary 和随机实验。
+
+## 当前边界
+
+- v0.1 使用回放样本中的 cohort 流量占比；差异抽样需要 inclusion weight；
+- GPU ms 只能在相同硬件、batch 和并发配置内比较；
+- 回放无法观察用户、供给和策略反馈；
+- 当前优化是 cohort 级，不是请求级自适应策略；
+- 尚未发布真实企业数据案例，因此不声称线上节省。
+
+```bash
+make test
+```
+
+路线图见 [ROADMAP.md](ROADMAP.md)，许可证为 MIT。

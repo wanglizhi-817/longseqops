@@ -75,6 +75,11 @@ class LongSeqOpsTests(unittest.TestCase):
         self.assertGreater(variants["last_20"]["mean_logloss"], variants["last_100"]["mean_logloss"])
         self.assertIn("last_100", result["frontier"])
         self.assertNotIn("noop", result["frontier"])
+        self.assertTrue(all("variants" in bucket and "frontier" in bucket for bucket in result["state_staleness"]))
+
+    def test_analysis_requires_real_bootstrap(self):
+        with self.assertRaises(ValueError):
+            analyze_replays(self.rows, self.columns, bootstrap_iterations=0)
 
     def test_optimizer_respects_budget_and_cohort_gate(self):
         analysis = analyze_replays(self.rows, self.columns, bootstrap_iterations=20)

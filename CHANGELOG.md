@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — 2026-12-04
+
+- Compare all measured history policies within each reference state-age bucket
+- Require positive bootstrap iterations for decision-grade uncertainty
+- Rewrite documentation around replay evidence, measurable capacity savings and explicit deployment boundaries
+
 ## 0.1.0 — 2026-12-04
 
 - Frozen-model matched replay schema and hard validation gates
