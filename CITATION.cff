@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If LongSeqOps helps your work, please cite this repository."
+title: "LongSeqOps: Long-sequence marginal value and cost control plane"
+type: software
+version: 0.1.0
+date-released: 2026-12-04
+authors:
+  - family-names: "Wang"
+    given-names: "Lizhi"
+repository-code: "https://github.com/wanglizhi-817/longseqops"
+license: MIT

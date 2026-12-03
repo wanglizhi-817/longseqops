@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "longseqops"
+version = "0.1.0"
+description = "Industrial marginal-value and cost control plane for long-sequence recommenders"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "LongSeqOps contributors"}]
+keywords = ["long-sequence", "recommender-systems", "cost-optimization", "observability"]
+
+[project.scripts]
+longseqops = "longseqops.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/wanglizhi-817/longseqops"
+Repository = "https://github.com/wanglizhi-817/longseqops"
+Issues = "https://github.com/wanglizhi-817/longseqops/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

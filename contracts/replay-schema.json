@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LongSeqOps replay row",
+  "type": "object",
+  "required": [
+    "request_id", "user_id", "cohort", "label", "variant_id", "score",
+    "history_events", "history_bytes", "gpu_ms", "state_age_ms",
+    "feature_timestamp_ms", "request_timestamp_ms"
+  ],
+  "properties": {
+    "request_id": {"type": "string"},
+    "user_id": {"type": "string"},
+    "cohort": {"type": "string"},
+    "label": {"type": "number", "minimum": 0, "maximum": 1},
+    "variant_id": {"type": "string"},
+    "score": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+    "history_events": {"type": "integer", "minimum": 0},
+    "history_bytes": {"type": "integer", "minimum": 0},
+    "gpu_ms": {"type": "number", "minimum": 0},
+    "state_age_ms": {"type": "number", "minimum": 0},
+    "feature_timestamp_ms": {"type": "integer"},
+    "request_timestamp_ms": {"type": "integer"}
+  }
+}

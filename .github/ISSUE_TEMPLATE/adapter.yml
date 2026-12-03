@@ -1,0 +1,20 @@
+name: Model or profiler adapter
+description: Propose a production replay, state or hardware-profile adapter
+title: "[adapter] "
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Production decision
+      description: Which history policy decision will this adapter make measurable?
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Input, output and parity invariant
+    validations: {required: true}
+  - type: checkboxes
+    attributes:
+      label: Data safety
+      options:
+        - label: The proposal contains no user histories, proprietary scores or identifiers.
+          required: true
