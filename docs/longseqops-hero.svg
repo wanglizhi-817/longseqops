@@ -12,5 +12,5 @@
     <rect x="925" y="166" width="223" height="168" rx="18" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3"/>
     <text x="1037" y="205" fill="#fff" font-size="20" font-weight="700">Policy plan</text><text x="1037" y="239" fill="#e0f2fe" font-size="16">quality CI guardrail</text><text x="1037" y="266" fill="#e0f2fe" font-size="16">traffic GPU budget</text><text x="1037" y="293" fill="#e0f2fe" font-size="16">shadow · canary · A/B</text>
   </g>
-  <text x="66" y="390" fill="#ccfbf1" font-family="system-ui,sans-serif" font-size="21">Public Tmall evidence → company model replay → measured capacity saving</text>
+  <text x="66" y="390" fill="#ccfbf1" font-family="system-ui,sans-serif" font-size="21">Public labels + external replay → qualified evidence → measured capacity saving</text>
 </svg>

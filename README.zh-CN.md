@@ -53,9 +53,9 @@ longseqops optimize /secure/longseq_review/analysis.json \
 
 仓库不提供合成 Demo 命令。CLI 面向模型平台导出的真实回放结果。
 
-## 天猫复购真实数据基准
+## 天猫复购真实数据证据适配器
 
-项目提供阿里云天池“天猫重复购买预测”的严格导入器，用真实用户—商家复购标签研究：
+项目提供阿里云天池“天猫重复购买预测”的严格证据导入器，用真实用户—商家复购标签研究：
 
 ```text
 历史长度 × 行为类型 × 复购周期 × 用户人群
@@ -69,7 +69,7 @@ longseqops tmall-import /secure/train_format1.csv /secure/profiled_predictions.c
   --out /secure/tmall_replays.csv
 ```
 
-导入器拒绝缺失官方标签、策略覆盖不一致、以及模型/策略/hardware profile 版本混用。数据不随仓库分发。完整方案见[天猫复购实验设计](docs/tmall-repeat-breakthrough.zh-CN.md)。
+导入器拒绝缺失官方标签、策略覆盖不一致、以及模型/策略/hardware profile 版本混用。它不读取行为日志、不训练模型、也不替模型平台生成各策略分数；在这些外部回放真正完成前，它只是证据适配器，不是完整 benchmark runner。数据不随仓库分发。完整方案见[天猫复购实验设计](docs/tmall-repeat-breakthrough.zh-CN.md)。
 
 ## 决策输出
 
@@ -97,7 +97,7 @@ longseqops tmall-import /secure/train_format1.csv /secure/profiled_predictions.c
 
 ## 当前边界
 
-- v0.1 使用回放样本中的 cohort 流量占比；差异抽样需要 inclusion weight；
+- 当前版本使用回放样本中的 cohort 流量占比；差异抽样需要 inclusion weight；
 - GPU ms 只能在相同硬件、batch 和并发配置内比较；
 - 回放无法观察用户、供给和策略反馈；
 - 当前优化是 cohort 级，不是请求级自适应策略；

@@ -158,6 +158,7 @@ def import_tmall_replays(
     return {
         "schema_version": "1.0",
         "dataset": "Tianchi Tmall Repeat Buyer Prediction",
+        "capability_scope": "label join and replay/profile qualification; model training and policy replay are external",
         "requests": len(groups),
         "rows": len(output),
         "variants": sorted({row["variant_id"] for row in output}),

@@ -4,4 +4,4 @@ from .analysis import analyze_replays
 from .optimizer import optimize_policy
 
 __all__ = ["analyze_replays", "optimize_policy"]
-__version__ = "0.2.0"
+__version__ = "0.2.1"

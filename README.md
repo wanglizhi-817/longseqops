@@ -48,9 +48,9 @@ longseqops optimize /secure/longseq_review/analysis.json \
 
 There is no synthetic demo command. The CLI expects replay evidence from an existing model platform.
 
-## Real-data Tmall benchmark
+## Real-data Tmall evidence adapter
 
-The Tianchi Tmall repeat-buyer adapter evaluates a declared value surface over history length, behavior selection, repurchase cadence, and user cohorts. The data are not redistributed. A model platform must export frozen-policy predictions with measured target-hardware profiles before import:
+The Tianchi Tmall repeat-buyer adapter qualifies a declared value surface over history length, behavior selection, repurchase cadence, and user cohorts. The data are not redistributed. A model platform must export frozen-policy predictions with measured target-hardware profiles before import:
 
 ```bash
 longseqops tmall-import /secure/train_format1.csv /secure/profiled_predictions.csv \
@@ -58,7 +58,7 @@ longseqops tmall-import /secure/train_format1.csv /secure/profiled_predictions.c
   --out /secure/tmall_replays.csv
 ```
 
-The importer rejects missing labels, incomplete policy coverage, and mixed model, registry, or hardware versions. See the [benchmark contract](benchmarks/tmall-repeat/README.md) and [Chinese experiment design](docs/tmall-repeat-breakthrough.zh-CN.md).
+The importer rejects missing labels, incomplete policy coverage, and mixed model, registry, or hardware versions. It does not read behavior logs, train a model, or produce policy scores; until an external model harness does that work, this is an evidence adapter rather than a benchmark runner. See the [adapter contract](benchmarks/tmall-repeat/README.md) and [Chinese experiment design](docs/tmall-repeat-breakthrough.zh-CN.md).
 
 ## Decision outputs
 
@@ -74,7 +74,7 @@ The importer rejects missing labels, incomplete policy coverage, and mixed model
 
 Report traffic-weighted GPU ms, tail latency, bytes read, cache/state age, the quality-loss confidence bound, fallback rate, and avoided GPU capacity. The output is a proposal, not deployment authorization. State parity, shadow traffic, a rollback-tested canary, and a randomized experiment remain mandatory.
 
-v0.1 uses replay-sample cohort shares; unequal sampling needs inclusion weights. Hardware measurements are not portable across accelerators, batches, or concurrency. Replay does not capture user and supply feedback. The current optimizer is cohort-level, and no public enterprise case study is claimed.
+The current release uses replay-sample cohort shares; unequal sampling needs inclusion weights. Hardware measurements are not portable across accelerators, batches, or concurrency. Replay does not capture user and supply feedback. The current optimizer is cohort-level, and no public enterprise case study is claimed.
 
 ```bash
 make test

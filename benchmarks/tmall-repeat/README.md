@@ -1,8 +1,10 @@
-# Tmall repeat-buyer evidence benchmark
+# Tmall repeat-buyer evidence adapter
 
-This benchmark uses the official Tianchi Tmall repeat-buyer labels and multi-behavior logs. The dataset is not redistributed. Download it under the Tianchi terms and keep it outside the repository.
+This adapter joins official Tianchi Tmall repeat-buyer labels with externally produced history-policy replays. The dataset is not redistributed. Download it under the Tianchi terms and keep it outside the repository.
 
-The benchmark tests a value surface rather than another arbitrary backbone:
+The repository does not yet read the raw behavior log, train a model, construct policy-specific features, or run target-hardware inference. Those steps belong to the model harness. Calling this a completed benchmark before they exist would overstate the implementation.
+
+The proposed experiment tests a value surface rather than another arbitrary backbone:
 
 ```text
 history length × behavior selection × repurchase cadence × user cohort
@@ -30,4 +32,4 @@ longseqops analyze /secure/tmall_replays.csv \
   --bootstrap 2000 --out-dir /secure/tmall_longseq_report
 ```
 
-This is a public-data research benchmark, not production proof. A release decision still requires the company model, serving profile, traffic mix, state builder, shadow traffic, and online experiment.
+This is an evidence-adapter contract, not a completed benchmark or production proof. A release decision still requires the raw-log policy builder, company model, serving profile, traffic mix, state builder, shadow traffic, and online experiment.

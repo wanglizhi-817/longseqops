@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-04
+
+- Correct the Tmall integration claim: it qualifies externally produced replays but does not yet train models or construct history policies
+- Emit the adapter capability scope in every import manifest
+
 ## 0.2.0 — 2026-12-04
 
-- Add a strict Tianchi Tmall repeat-buyer importer for externally profiled frozen-policy predictions
+- Add a strict Tianchi Tmall repeat-buyer evidence adapter for externally profiled frozen-policy predictions
 - Add a versioned length × behavior × cadence policy registry and real-data experiment protocol
 - Reject missing labels, incomplete variants, and mixed model, policy-registry or hardware versions
 - Replace the README banner with a decision-flow visualization

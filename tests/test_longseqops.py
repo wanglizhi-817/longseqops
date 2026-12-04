@@ -180,6 +180,7 @@ class LongSeqOpsTests(unittest.TestCase):
             registry.write_text(json.dumps({"variants": {name: {} for name in ("full", "noop", "last_50")}}))
             result = import_tmall_replays(train, predictions, output, registry_path=registry)
             self.assertEqual(result["requests"], 1)
+            self.assertIn("model training", result["capability_scope"])
             self.assertTrue(result["validation"]["valid"])
             with output.open(newline="", encoding="utf-8") as stream:
                 imported = list(csv.DictReader(stream))
