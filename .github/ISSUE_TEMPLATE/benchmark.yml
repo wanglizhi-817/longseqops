@@ -1,0 +1,33 @@
+name: Public benchmark adapter
+description: Propose a model or dataset that adds a distinct history-value test
+title: "[benchmark] "
+labels: [enhancement]
+body:
+  - type: dropdown
+    attributes:
+      label: Adapter type
+      options: [Model, Dataset, Profiler]
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: History-value hypothesis
+      description: What decision becomes measurable, and why do current adapters not answer it?
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Reproduction command and expected artifacts
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Data source, terms and checksum plan
+    validations: {required: true}
+  - type: checkboxes
+    attributes:
+      label: Evidence rules
+      options:
+        - label: The proposal uses time-ordered evaluation and declares negative sampling.
+          required: true
+        - label: CPU wall-clock will not be labeled as GPU time.
+          required: true
+        - label: The result will include an explicit claim boundary.
+          required: true
