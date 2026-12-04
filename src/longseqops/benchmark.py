@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import html
 import json
 import math
@@ -25,12 +26,14 @@ DATASETS = {
         "directory": "ml-100k",
         "ratings": "u.data",
         "separator": "\t",
+        "sha256": "50d2a982c66986937beb9ffb3aa76efe955bf3d5c6b761f4e3a7cd717c6a3229",
     },
     "movielens-1m": {
         "url": "https://files.grouplens.org/datasets/movielens/ml-1m.zip",
         "directory": "ml-1m",
         "ratings": "ratings.dat",
         "separator": "::",
+        "sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
     },
 }
 
@@ -58,6 +61,14 @@ def _safe_extract(archive: Path, target: Path) -> None:
         bundle.extractall(target)
 
 
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def acquire_dataset(name: str, cache_dir: str | Path) -> Path:
     if name not in DATASETS:
         raise ValueError(f"unsupported dataset: {name}")
@@ -73,6 +84,9 @@ def acquire_dataset(name: str, cache_dir: str | Path) -> Path:
     with urllib.request.urlopen(request, timeout=60) as response, archive.open("wb") as stream:
         while chunk := response.read(1024 * 1024):
             stream.write(chunk)
+    observed = _sha256(archive)
+    if observed != spec["sha256"]:
+        raise ValueError(f"dataset checksum mismatch: expected {spec['sha256']}, got {observed}")
     _safe_extract(archive, cache)
     if not ratings.exists():
         raise ValueError(f"dataset archive did not contain {ratings.name}")

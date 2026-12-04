@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from longseqops.analysis import analyze_replays
-from longseqops.benchmark import load_movielens, parse_strategies, run_public_benchmark
+from longseqops.benchmark import _sha256, load_movielens, parse_strategies, run_public_benchmark
 from longseqops.bootstrap import clustered_mean_ci
 from longseqops.optimizer import optimize_policy
 from longseqops.schema import REQUIRED, validate_replays
@@ -234,6 +234,12 @@ class LongSeqOpsTests(unittest.TestCase):
     def test_public_benchmark_rejects_invalid_strategy(self):
         with self.assertRaisesRegex(ValueError, "start with full"):
             parse_strategies("last-20,full")
+
+    def test_dataset_checksum_is_stable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "payload"
+            path.write_bytes(b"longseqops")
+            self.assertEqual(_sha256(path), "a72bf7fd32842c4f6c034691be3e1802f24da8d5316d24fb89c4dcdf505412ab")
 
 
 if __name__ == "__main__":

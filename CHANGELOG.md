@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-04
+
+- Pin and verify SHA-256 for MovieLens 100K and 1M before extracting downloaded archives
+- Keep ZIP path-traversal rejection as a second independent dataset-ingestion guard
+
 ## 0.3.0 — 2026-12-04
 
 - Add a one-command public benchmark that downloads MovieLens 100K/1M and produces replay, analysis and HTML evidence artifacts
