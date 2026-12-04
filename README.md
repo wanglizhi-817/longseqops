@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-CN.md) | [Technical report](docs/technical-report.zh-CN.md) | [Replay contract](docs/export-contract.md)
 
+<img src="docs/longseqops-hero.svg" alt="LongSeqOps decision flow" width="100%" />
+
 A value-cost review tool for production long-sequence recommenders. It analyzes frozen replays of the same requests under measured history policies and selects an eligible policy per cohort under a GPU budget.
 
 ## Problem
@@ -45,6 +47,18 @@ longseqops optimize /secure/longseq_review/analysis.json \
 ```
 
 There is no synthetic demo command. The CLI expects replay evidence from an existing model platform.
+
+## Real-data Tmall benchmark
+
+The Tianchi Tmall repeat-buyer adapter evaluates a declared value surface over history length, behavior selection, repurchase cadence, and user cohorts. The data are not redistributed. A model platform must export frozen-policy predictions with measured target-hardware profiles before import:
+
+```bash
+longseqops tmall-import /secure/train_format1.csv /secure/profiled_predictions.csv \
+  --registry benchmarks/tmall-repeat/policy-registry.json \
+  --out /secure/tmall_replays.csv
+```
+
+The importer rejects missing labels, incomplete policy coverage, and mixed model, registry, or hardware versions. See the [benchmark contract](benchmarks/tmall-repeat/README.md) and [Chinese experiment design](docs/tmall-repeat-breakthrough.zh-CN.md).
 
 ## Decision outputs
 

@@ -1,3 +1,5 @@
+import csv
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,6 +8,7 @@ from longseqops.analysis import analyze_replays
 from longseqops.bootstrap import clustered_mean_ci
 from longseqops.optimizer import optimize_policy
 from longseqops.schema import REQUIRED, validate_replays
+from longseqops.tmall import import_tmall_replays
 
 
 def replay_rows(requests=40):
@@ -140,6 +143,56 @@ class LongSeqOpsTests(unittest.TestCase):
             optimize_policy(analysis, gpu_ms_budget=-1.0)
         with self.assertRaises(ValueError):
             optimize_policy(analysis, gpu_ms_budget=1.0, cost_resolution_ms=0.0)
+
+    def test_tmall_import_joins_real_labels_and_requires_profile_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            train = root / "train_format1.csv"
+            predictions = root / "predictions.csv"
+            registry = root / "registry.json"
+            output = root / "replays.csv"
+            with train.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=["user_id", "merchant_id", "label"])
+                writer.writeheader()
+                writer.writerow({"user_id": "7", "merchant_id": "13", "label": "1"})
+            fields = [
+                "user_id", "merchant_id", "variant_id", "score", "history_events", "history_bytes",
+                "gpu_ms", "state_age_ms", "feature_timestamp_ms", "request_timestamp_ms",
+                "model_version", "policy_version", "hardware_profile",
+            ]
+            rows = []
+            for variant, score, events, size, gpu in (
+                ("full", "0.8", "240", "48000", "4.2"),
+                ("noop", "0.8", "240", "48000", "4.3"),
+                ("last_50", "0.76", "50", "10000", "1.4"),
+            ):
+                rows.append({
+                    "user_id": "7", "merchant_id": "13", "variant_id": variant, "score": score,
+                    "history_events": events, "history_bytes": size, "gpu_ms": gpu, "state_age_ms": "0",
+                    "feature_timestamp_ms": "1700000000000", "request_timestamp_ms": "1700000001000",
+                    "model_version": "ranker-42", "policy_version": "tmall-registry-1",
+                    "hardware_profile": "a10-batch-256-fp16",
+                })
+            with predictions.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            registry.write_text(json.dumps({"variants": {name: {} for name in ("full", "noop", "last_50")}}))
+            result = import_tmall_replays(train, predictions, output, registry_path=registry)
+            self.assertEqual(result["requests"], 1)
+            self.assertTrue(result["validation"]["valid"])
+            with output.open(newline="", encoding="utf-8") as stream:
+                imported = list(csv.DictReader(stream))
+            self.assertEqual({row["cohort"] for row in imported}, {"history_200_999"})
+            self.assertEqual({row["dataset"] for row in imported}, {"Tianchi Tmall Repeat Buyer Prediction"})
+
+            rows[-1]["hardware_profile"] = "cpu-test"
+            with predictions.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            with self.assertRaisesRegex(ValueError, "cannot mix"):
+                import_tmall_replays(train, predictions, output, registry_path=registry)
 
     def test_cluster_bootstrap_is_deterministic(self):
         values = [(f"u{i % 4}", float(i)) for i in range(20)]

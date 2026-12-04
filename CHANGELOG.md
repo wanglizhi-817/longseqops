@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-04
+
+- Add a strict Tianchi Tmall repeat-buyer importer for externally profiled frozen-policy predictions
+- Add a versioned length × behavior × cadence policy registry and real-data experiment protocol
+- Reject missing labels, incomplete variants, and mixed model, policy-registry or hardware versions
+- Replace the README banner with a decision-flow visualization
+
 ## 0.1.1 — 2026-12-04
 
 - Compare all measured history policies within each reference state-age bucket

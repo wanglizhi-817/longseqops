@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "dataset": "Tianchi Tmall Repeat Buyer Prediction",
+  "decision_time": "competition-defined prediction boundary",
+  "variants": {
+    "full": {"selection": "all eligible history before decision time"},
+    "noop": {"selection": "identical to full; qualification replay only"},
+    "last_50": {"selection": "50 most recent events"},
+    "last_200": {"selection": "200 most recent events"},
+    "window_30d": {"selection": "events in the final 30 days"},
+    "strong_intent": {"selection": "cart, favorite and purchase events"},
+    "target_transition": {"selection": "target-merchant events plus adjacent strong-intent transitions"},
+    "cycle_aware": {"selection": "target evidence retained across weekly and monthly cadence buckets"}
+  }
+}

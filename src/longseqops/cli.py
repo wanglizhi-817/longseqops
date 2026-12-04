@@ -9,6 +9,7 @@ from .io import read_csv, write_json
 from .optimizer import optimize_policy
 from .report import write_html
 from .schema import validate_replays
+from .tmall import import_tmall_replays
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -29,6 +30,13 @@ def build_parser() -> argparse.ArgumentParser:
     optimize.add_argument("--gpu-ms-budget", type=float, required=True)
     optimize.add_argument("--max-cohort-loss-increase", type=float, default=0.01)
     optimize.add_argument("--out", required=True)
+    tmall = sub.add_parser("tmall-import", help="join official Tmall labels with profiled history-policy predictions")
+    tmall.add_argument("train", help="official train_format1.csv")
+    tmall.add_argument("predictions", help="model-platform frozen-policy predictions and measured profiles")
+    tmall.add_argument("--registry", help="declared history-policy registry JSON")
+    tmall.add_argument("--reference", default="full")
+    tmall.add_argument("--noop", default="noop")
+    tmall.add_argument("--out", required=True)
     return parser
 
 
@@ -43,9 +51,14 @@ def main(argv: list[str] | None = None) -> int:
         root = Path(args.out_dir)
         write_json(root / "analysis.json", result)
         write_html(root / "report.html", result)
-    else:
+    elif args.command == "optimize":
         analysis = json.loads(Path(args.analysis).read_text(encoding="utf-8"))
         result = optimize_policy(analysis, args.gpu_ms_budget, max_cohort_loss_increase=args.max_cohort_loss_increase)
         write_json(args.out, result)
+    else:
+        result = import_tmall_replays(
+            args.train, args.predictions, args.out, registry_path=args.registry,
+            reference=args.reference, noop=args.noop,
+        )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result.get("valid", True) and result.get("feasible", True) else 2

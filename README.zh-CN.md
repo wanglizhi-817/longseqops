@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文 | [技术报告](docs/technical-report.zh-CN.md) | [数据合同](docs/export-contract.md)
 
+<img src="docs/longseqops-hero.svg" alt="LongSeqOps 决策流程" width="100%" />
+
 长序列推荐收益—成本评审工具。输入同一模型、同一请求在不同历史策略下的冻结回放，输出可用策略、质量置信区间和 GPU 预算方案。
 
 ## 业务问题
@@ -50,6 +52,24 @@ longseqops optimize /secure/longseq_review/analysis.json \
 ```
 
 仓库不提供合成 Demo 命令。CLI 面向模型平台导出的真实回放结果。
+
+## 天猫复购真实数据基准
+
+项目提供阿里云天池“天猫重复购买预测”的严格导入器，用真实用户—商家复购标签研究：
+
+```text
+历史长度 × 行为类型 × 复购周期 × 用户人群
+```
+
+模型平台必须先对 registry 中的 `full/noop/last-N/时间窗/strong-intent/target-transition/cycle-aware` 策略执行冻结回放，并导出真实硬件 profile：
+
+```bash
+longseqops tmall-import /secure/train_format1.csv /secure/profiled_predictions.csv \
+  --registry benchmarks/tmall-repeat/policy-registry.json \
+  --out /secure/tmall_replays.csv
+```
+
+导入器拒绝缺失官方标签、策略覆盖不一致、以及模型/策略/hardware profile 版本混用。数据不随仓库分发。完整方案见[天猫复购实验设计](docs/tmall-repeat-breakthrough.zh-CN.md)。
 
 ## 决策输出
 
