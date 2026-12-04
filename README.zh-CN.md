@@ -4,7 +4,25 @@
 
 <img src="docs/longseqops-hero.svg" alt="LongSeqOps 决策流程" width="100%" />
 
-长序列推荐收益—成本评审工具。输入同一模型、同一请求在不同历史策略下的冻结回放，输出可用策略、质量置信区间和 GPU 预算方案。
+长序列推荐收益—成本公开 Benchmark 与生产评审工具。先在公开数据上一键复现，再用同一套证据合同接入公司的冻结回放。
+
+## 一条命令跑真实公开数据
+
+```bash
+python3 -m pip install "git+https://github.com/wanglizhi-817/longseqops.git"
+
+longseqops benchmark --dataset movielens-100k --model item-knn \
+  --strategies full,last-20,last-50 \
+  --out-dir artifacts/ml100k-itemknn
+```
+
+命令自动下载公开数据，输出 `benchmark.json`、通过校验的 `replays.csv`、带配对置信区间的 `analysis.json` 和可直接打开的 `report.html`。运行时只依赖 Python 标准库。
+
+<img src="docs/movielens-100k-result.svg" alt="MovieLens 100K 历史收益与成本结果" width="100%" />
+
+在仓库公布的 500 用户协议下，Item-KNN 的 `last-20` NDCG@10 为 0.3251，高于 full 的 0.2935；在记录机器上，中位计算时间约下降 60%。作为对照，一阶 Markov 三种长度均为 0.1493，因为它只使用最后一次转移。完整的[评测协议与单次实测结果](benchmarks/movielens-100k/README.md)可复核。
+
+这里明确称为 public smoke benchmark：MovieLens 100K 不是超长序列数据，墙钟耗时不能跨机器比较，也不能据此宣称企业 GPU 节省。它解决的是外部用户无法运行项目的问题，生产结论仍必须来自真实模型、硬件和流量。
 
 ## 业务问题
 
@@ -51,7 +69,7 @@ longseqops optimize /secure/longseq_review/analysis.json \
   --out /secure/longseq_review/policy_plan.json
 ```
 
-仓库不提供合成 Demo 命令。CLI 面向模型平台导出的真实回放结果。
+仓库不提供合成的生产证据命令。公开 Benchmark 使用真实数据；生产 CLI 面向模型平台导出的真实回放结果。
 
 ## 天猫复购真实数据证据适配器
 

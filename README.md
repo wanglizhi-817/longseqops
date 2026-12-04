@@ -4,7 +4,25 @@ English | [简体中文](README.zh-CN.md) | [Technical report](docs/technical-re
 
 <img src="docs/longseqops-hero.svg" alt="LongSeqOps decision flow" width="100%" />
 
-A value-cost review tool for production long-sequence recommenders. It analyzes frozen replays of the same requests under measured history policies and selects an eligible policy per cohort under a GPU budget.
+A reproducible value-cost benchmark and production review tool for long-sequence recommenders. Start on public data, then bring the same evidence contract to frozen production replays.
+
+## Run a real benchmark in one command
+
+```bash
+python3 -m pip install "git+https://github.com/wanglizhi-817/longseqops.git"
+
+longseqops benchmark --dataset movielens-100k --model item-knn \
+  --strategies full,last-20,last-50 \
+  --out-dir artifacts/ml100k-itemknn
+```
+
+The command downloads the public dataset and writes `benchmark.json`, validated `replays.csv`, paired-confidence `analysis.json`, and a self-contained `report.html`. It has no runtime dependency outside the Python standard library.
+
+<img src="docs/movielens-100k-result.svg" alt="MovieLens 100K history value and cost result" width="100%" />
+
+On the checked-in 500-user protocol, Item-KNN `last-20` reached 0.3251 NDCG@10 versus 0.2935 for full history while median measured compute fell by roughly 60% on the recorded machine. A first-order Markov model stayed at 0.1493 for every length because it only consumes the final transition. See the exact [protocol and observed run](benchmarks/movielens-100k/README.md).
+
+This is deliberately labeled a public smoke benchmark: MovieLens 100K is not ultra-long, wall-clock timing is machine-specific, and the result is not an enterprise GPU-saving claim. Its job is to make the harness independently reproducible before production evidence is admitted.
 
 ## Problem
 
@@ -46,7 +64,7 @@ longseqops optimize /secure/longseq_review/analysis.json \
   --out /secure/longseq_review/policy_plan.json
 ```
 
-There is no synthetic demo command. The CLI expects replay evidence from an existing model platform.
+There is no synthetic production-evidence command. The public benchmark is real data; the production path expects replay evidence from an existing model platform.
 
 ## Real-data Tmall evidence adapter
 

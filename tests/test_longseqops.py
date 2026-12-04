@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from longseqops.analysis import analyze_replays
+from longseqops.benchmark import load_movielens, parse_strategies, run_public_benchmark
 from longseqops.bootstrap import clustered_mean_ci
 from longseqops.optimizer import optimize_policy
 from longseqops.schema import REQUIRED, validate_replays
@@ -198,6 +199,41 @@ class LongSeqOpsTests(unittest.TestCase):
     def test_cluster_bootstrap_is_deterministic(self):
         values = [(f"u{i % 4}", float(i)) for i in range(20)]
         self.assertEqual(clustered_mean_ci(values, iterations=50, seed=3), clustered_mean_ci(values, iterations=50, seed=3))
+
+    def test_public_benchmark_runs_on_real_format_fixture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            dataset = root / "ml-100k"
+            dataset.mkdir()
+            lines = []
+            timestamp = 1_700_000_000
+            for user in range(1, 7):
+                for offset in range(10):
+                    item = ((user * 3 + offset) % 30) + 1
+                    lines.append(f"{user}\t{item}\t5\t{timestamp}\n")
+                    timestamp += 1
+            (dataset / "u.data").write_text("".join(lines), encoding="latin-1")
+            loaded = load_movielens("movielens-100k", dataset)
+            self.assertEqual(len(loaded), 6)
+            self.assertEqual(parse_strategies("full,last-2"), [("full", None), ("last_2", 2)])
+            output = root / "output"
+            result = run_public_benchmark(
+                dataset="movielens-100k", model_name="item-knn", strategies="full,last-2",
+                out_dir=output, dataset_root=dataset, max_users=5, negatives=5,
+                min_history=5, profile_repeats=1, bootstrap_iterations=10, seed=2,
+            )
+            self.assertEqual(result["benchmark_scope"], "public-smoke")
+            self.assertEqual(set(result["ranking"]), {"full", "last_2"})
+            self.assertTrue((output / "replays.csv").exists())
+            self.assertTrue((output / "analysis.json").exists())
+            self.assertIn("public smoke benchmark", (output / "report.html").read_text())
+            analysis = json.loads((output / "analysis.json").read_text())
+            self.assertEqual(analysis["validation"]["cost_field"], "device_ms")
+            self.assertTrue(all("mean_device_ms" in row and "mean_gpu_ms" not in row for row in analysis["variants"]))
+
+    def test_public_benchmark_rejects_invalid_strategy(self):
+        with self.assertRaisesRegex(ValueError, "start with full"):
+            parse_strategies("last-20,full")
 
 
 if __name__ == "__main__":

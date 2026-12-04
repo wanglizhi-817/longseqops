@@ -1,19 +1,33 @@
 # Roadmap
 
-## v0.2 — attribution depth
+## Shipped in v0.3
+
+- One-command MovieLens 100K/1M public benchmark
+- Item-KNN and Markov sequence baselines
+- Leave-last-one-out ranking and measured device wall-clock profiles
+- Reproducible HTML value-cost report
+
+## v0.4 — backbone adapters
+
+- SASRec adapter through RecBole
+- HSTU adapter against Meta's public implementation
+- Amazon Reviews 2023 long-history protocol
+- Container image and hosted benchmark artifact
+
+## Later — attribution depth
 
 - Time-band, action-type and source-band paired attribution
 - User-weighted and traffic-weighted bootstrap
 - Interaction-aware Shapley approximation
 - Variant registry and report manifest
 
-## v0.3 — policy evaluation
+## Later — policy evaluation
 
 - Inclusion weights, IPS and doubly robust estimators
 - Request-level adaptive budget policy with safe offline evaluation
 - Quality constraints beyond logloss: calibration, NDCG and business utility adapters
 
-## v0.4 — infrastructure
+## Later — infrastructure
 
 - Hardware profile registry across GPU/batch shapes
 - Offline/online state parity agent

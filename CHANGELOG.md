@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-04
+
+- Add a one-command public benchmark that downloads MovieLens 100K/1M and produces replay, analysis and HTML evidence artifacts
+- Add two dependency-free sequence baselines: item co-occurrence KNN and first-order Markov transitions
+- Measure full, last-N and no-op policies with leave-last-one-out ranking, sampled negatives and real wall-clock profiles
+- Publish a reproducible 500-user MovieLens 100K result while explicitly limiting it to a harness smoke benchmark
+- Return concise CLI errors for invalid datasets, strategies, cache paths and malformed inputs
+
 ## 0.2.1 — 2026-12-04
 
 - Correct the Tmall integration claim: it qualifies externally produced replays but does not yet train models or construct history policies

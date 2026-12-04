@@ -12,6 +12,7 @@ REQUIRED = {
     "history_events", "history_bytes", "gpu_ms", "state_age_ms",
     "feature_timestamp_ms", "request_timestamp_ms",
 }
+BASE_REQUIRED = REQUIRED - {"gpu_ms"}
 
 
 def validate_replays(
@@ -21,7 +22,11 @@ def validate_replays(
     issues: list[dict[str, object]] = []
     if reference == noop:
         return {"valid": False, "issues": [{"severity": "error", "code": "reference_equals_noop"}]}
-    missing = sorted(REQUIRED - set(columns))
+    available = set(columns)
+    missing = sorted(BASE_REQUIRED - available)
+    cost_field = "device_ms" if "device_ms" in available else "gpu_ms" if "gpu_ms" in available else None
+    if cost_field is None:
+        missing.append("device_ms_or_gpu_ms")
     if missing:
         return {"valid": False, "issues": [{"severity": "error", "code": "missing_columns", "detail": missing}]}
     duplicates = Counter((str(row.get("request_id")), str(row.get("variant_id"))) for row in rows)
@@ -33,7 +38,7 @@ def validate_replays(
     grouped: dict[str, list[Mapping[str, object]]] = defaultdict(list)
     future_leak = negative_cost = invalid_probability = invalid_numeric = empty_identifier = 0
     numeric_fields = (
-        "label", "score", "history_events", "history_bytes", "gpu_ms", "state_age_ms",
+        "label", "score", "history_events", "history_bytes", str(cost_field), "state_age_ms",
         "feature_timestamp_ms", "request_timestamp_ms",
     )
     for row in rows:
@@ -44,7 +49,7 @@ def validate_replays(
         except (TypeError, ValueError):
             invalid_numeric += 1
         future_leak += number(row, "feature_timestamp_ms") > number(row, "request_timestamp_ms")
-        negative_cost += any(number(row, field) < 0 for field in ("history_events", "history_bytes", "gpu_ms", "state_age_ms"))
+        negative_cost += any(number(row, field) < 0 for field in ("history_events", "history_bytes", str(cost_field), "state_age_ms"))
         invalid_probability += not (0 <= number(row, "label") <= 1 and 0 < number(row, "score") < 1)
     if future_leak:
         issues.append({"severity": "error", "code": "future_feature_leakage", "count": future_leak})
@@ -97,5 +102,6 @@ def validate_replays(
         "rows": len(rows), "requests": len(grouped),
         "users": len({str(row.get("user_id")) for row in rows}),
         "variants": sorted({str(row.get("variant_id")) for row in rows}),
+        "cost_field": cost_field,
         "issues": issues,
     }

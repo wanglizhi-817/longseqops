@@ -1,6 +1,6 @@
 # Frozen replay export contract
 
-LongSeqOps does not access a model or raw sequence directly. The owning model platform produces a matched replay table inside the approved data boundary.
+For the production path, LongSeqOps does not access a company model or raw user sequence directly. The owning model platform produces a matched replay table inside the approved data boundary. The separate public benchmark reads only declared public datasets and never qualifies a production release.
 
 ## Experimental unit
 
@@ -65,6 +65,8 @@ WHERE r.request_date BETWEEN :start AND :end;
 ```
 
 This is a contract template, not executable vendor SQL. Compute `gpu_ms` from the target serving profiler; do not derive it from `history_events²`.
+
+The public benchmark uses `device_ms` instead because it may run on CPU. The analyzer accepts either `gpu_ms` or `device_ms`, records which field qualified the analysis, and never relabels CPU wall-clock as GPU time. Production exports should continue to use `gpu_ms` only when the value is actually measured on the declared accelerator.
 
 ## Sampling and uncertainty
 

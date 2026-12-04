@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If LongSeqOps helps your work, please cite this repository."
 title: "LongSeqOps: Long-sequence marginal value and cost control plane"
 type: software
-version: 0.2.1
+version: 0.3.0
 date-released: 2026-12-04
 authors:
   - family-names: "Wang"
